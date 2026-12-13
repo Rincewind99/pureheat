@@ -64,11 +64,23 @@ data class RoomInsight(
             val outside = forecastOutside ?: weather.lastOrNull { it.outsideTemperature != null }?.outsideTemperature
             val outsideHumidity = WindowDetector.outsideHumidity(weather)
             return samples.groupBy { it.roomId }.mapValues { (id, s) ->
-                val windows = if (properties[id]?.hasWindows == false) emptyList() else WindowDetector.detect(s, outsideHumidity)
+                val hasWindows = properties[id]?.hasWindows != false
+                val bathing = BathingDetector.detect(s)
                 // An open window is not the room's normal heat loss, hot water not its heating: leave those times out.
-                val clean = BathingDetector.withoutBathingTimes(WindowDetector.withoutWindowTimes(s, windows), BathingDetector.detect(s))
+                fun fit(windows: List<WindowEvent>) =
+                    RoomModelFitter.fit(HistoryAnalysis.phases(BathingDetector.withoutBathingTimes(WindowDetector.withoutWindowTimes(s, windows), bathing), weather))
+                var windows = if (hasWindows) WindowDetector.detect(s, outsideHumidity) else emptyList()
+                var model = fit(windows)
+                // Second pass: with a known k, cooling far faster than the model also means an open window.
+                if (hasWindows && model.windowK != null) {
+                    val withModel = WindowDetector.detect(s, outsideHumidity, WindowDetector.expectedCooling(model.windowK, weather))
+                    if (withModel != windows) {
+                        windows = withModel
+                        model = fit(windows)
+                    }
+                }
                 RoomInsight(
-                    model = RoomModelFitter.fit(HistoryAnalysis.phases(clean, weather)),
+                    model = model,
                     levels = SetPointLevels.from(s.filter { it.timestamp >= now - LEVEL_WINDOW_MS }),
                     outside = outside,
                     outsideIsForecast = forecastOutside != null,

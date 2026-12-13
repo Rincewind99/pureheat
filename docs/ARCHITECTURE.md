@@ -59,7 +59,7 @@ Paths relative to `app/src/main/java/de/cplagens/pureheat/`.
 | `history/BathingDetection.kt` | Pure heuristic: showering/bathing from a quick rise in humidity; exclusion for the model |
 | `diagnosis/SelfCheck.kt` | Pure self check over `HeatingState` (incl. `DeviceDiagnostics`/`HomeDiagnostics`) + 14 days of history: radio, devices, circuits, recording, settings, model |
 | `RoomOrder.kt` | Pure logic: order of the room cards (thermostats after their room, saved order) |
-| `history/WindowDetection.kt` | Pure heuristic: window open from temperature drop/rise (+ humidity) with the valve closed; exclusion of these times for the model |
+| `history/WindowDetection.kt` | Pure heuristic: window open from temperature drop/rise (+ humidity) with the valve closed, or – once k is known – cooling ≥ 3× faster than the room model expects (`RoomInsight` fits twice); exclusion of these times for the model |
 | `model/RoomModel.kt` | Pure thermal model per room (k, P, dead time), fitting from phases, prediction of heat-up/cool-down time; `SetPointLevels` (eco/comfort temperature from target values) |
 | `model/GreyBoxModel.kt` | Pure grey-box model over all hourly data (`ΔT = −k(T − Tₐ) + P·valve(t − lag) + g`), ridge fit with prior, "measured"/"estimated" per parameter |
 | `model/GreyBoxTraining.kt` | Pure: first model after 7 days, weekly candidate fitted without the last week; adopted only if its hold-out error is not worse than the model in use |

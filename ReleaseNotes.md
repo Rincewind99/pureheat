@@ -10,6 +10,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
 - Overview: heating time of the last 7 days in valve hours (valve opening × time over all circuits)
   and, once both weeks are recorded and it was cold enough, the weather-adjusted change against the
   week before. Explained in the help.
+- Open-window detection: once the room model knows a room, cooling much faster than expected
+  (e.g. a tilted window on a mild day) is recognised too, not only sudden drops.
 
 ## 2.0.0 – Home Assistant, manual mode and self check (December 2026)
 

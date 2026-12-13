@@ -74,6 +74,10 @@ class RoomDetailViewModel(app: Application, private val roomId: String) : Androi
     private val repository = (app as PureHeatApp).repository
     private val range = MutableStateFlow(HistoryRange.DAY)
 
+    /** Learned model of this room (always from the full 60 days, independent of [range]). */
+    private val _insight = MutableStateFlow<RoomInsight?>(null)
+    val insight: StateFlow<RoomInsight?> = _insight
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val ui: StateFlow<RoomDetailState> = range.flatMapLatest { r ->
         val end = System.currentTimeMillis()
@@ -83,10 +87,14 @@ class RoomDetailViewModel(app: Application, private val roomId: String) : Androi
             repository.circuitHistorySince(start),
             repository.weatherHistorySince(start),
             repository.descriptions.all,
-        ) { rooms, circuits, weather, descriptions ->
+            _insight,
+        ) { rooms, circuits, weather, descriptions, insight ->
             val samples = rooms.filter { it.roomId == roomId }
             val props = descriptions[roomId]?.properties
-            val windows = if (props?.hasWindows == false) emptyList() else WindowDetector.detect(samples, WindowDetector.outsideHumidity(weather))
+            // Same windows as the model: with a known k, cooling far faster than expected counts too.
+            val windows = if (props?.hasWindows == false) emptyList() else WindowDetector.detect(
+                samples, WindowDetector.outsideHumidity(weather), WindowDetector.expectedCooling(insight?.model?.windowK, weather),
+            )
             val allBathing = BathingDetector.detect(samples)
             RoomDetailState(
                 range = r,
@@ -121,10 +129,6 @@ class RoomDetailViewModel(app: Application, private val roomId: String) : Androi
     val description: StateFlow<RoomDescription?> = repository.descriptions.all
         .map { it[roomId] }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repository.descriptions.get(roomId))
-
-    /** Learned model of this room (always from the full 60 days, independent of [range]). */
-    private val _insight = MutableStateFlow<RoomInsight?>(null)
-    val insight: StateFlow<RoomInsight?> = _insight
 
     /** Grey-box model versions of this room, newest first (fitted weekly over all data). */
     private val _greyBoxVersions = MutableStateFlow<List<RoomModelEntity>?>(null)

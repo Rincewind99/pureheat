@@ -36,6 +36,10 @@ data class RoomModel(
     val confident: Boolean
         get() = k != null && power != null && coolingPhases >= MIN_PHASES && heatingPhases >= MIN_PHASES
 
+    /** k once it rests on enough cooling phases to judge "cools far too fast" (window detection); else null. */
+    val windowK: Double?
+        get() = k?.takeIf { coolingPhases >= MIN_PHASES }
+
     /**
      * Hours to heat from [from] to [to] at [outside], including the dead time.
      * [Prediction.Unreachable] if the heating can't overcome the heat loss at [to].

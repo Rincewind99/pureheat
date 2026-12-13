@@ -44,7 +44,11 @@ data class WindowEvent(
  *   (against an open window the heating only creeps up), or the absolute humidity coming back
  *   (≥ 0.6 g/m³ between two samples) counts. Otherwise the event ends at a long gap / > 16 h;
  * - **not closed after all:** a tilted window at night lets the temperature wobble by 0.2 K; if it
- *   falls below the lowest point again within 3 h, the window was still open and the event goes on.
+ *   falls below the lowest point again within 3 h, the window was still open and the event goes on;
+ * - **faster than the model:** once the room's heat loss k is known, a fall of ≥ 0.3 K at
+ *   ≥ [MODEL_FACTOR]× the rate the model expects (k·(T − Tₐ), at least [MIN_MODEL_RATE]) also counts
+ *   as opened – airing on a mild day or a tilted window cools slower than 0.6 K/h but still far
+ *   faster than walls and floor let the heat out.
  *
  * Some sensors only report changes of ~0.3–0.4 K, so after hours of the same value a slow cooling
  * shows up as one sudden step. The rate is therefore taken since the value *first appeared*, not
@@ -64,6 +68,10 @@ object WindowDetector {
     private const val OUTSIDE_MAX_AGE_MS = 2 * 3_600_000L
     /** A drop this large between two samples counts even right after a long stretch of the same value. */
     const val STRONG_DROP = 0.5
+    /** Cooling this many times faster than the room model expects means an open window. */
+    const val MODEL_FACTOR = 3.0
+    /** K/h; below this the model criterion never fires (small indoor/outdoor difference, sensor steps). */
+    const val MIN_MODEL_RATE = 0.3
     const val RECOVERY_RISE = 0.2
     /** With the valve open the room warms even with the window open: it takes a clearer rise. */
     const val HEATING_RECOVERY_RISE = 0.5
@@ -88,22 +96,40 @@ object WindowDetector {
      * Lookup of the outside water vapour (g/m³) at a time: the nearest of [weather] (any order)
      * within 2 h, otherwise null.
      */
-    fun outsideHumidity(weather: List<WeatherSample>): (Long) -> Double? {
-        val known = weather.filter { it.outsideAbsHumidity != null }.sortedBy { it.timestamp }
+    fun outsideHumidity(weather: List<WeatherSample>): (Long) -> Double? = nearest(weather) { it.outsideAbsHumidity }
+
+    /**
+     * Cooling rate in K/h the room model expects with the valve closed at a time and room
+     * temperature: k·(T − Tₐ) with the outside temperature of [weather] (nearest within 2 h).
+     * Without [k] (model still learning) it always gives null, so only the fixed rules apply.
+     */
+    fun expectedCooling(k: Double?, weather: List<WeatherSample>): (Long, Double) -> Double? {
+        if (k == null) return { _, _ -> null }
+        val outside = nearest(weather) { it.outsideTemperature }
+        return { t, temperature -> outside(t)?.let { k * (temperature - it) } }
+    }
+
+    private fun nearest(weather: List<WeatherSample>, value: (WeatherSample) -> Double?): (Long) -> Double? {
+        val known = weather.filter { value(it) != null }.sortedBy { it.timestamp }
         val times = LongArray(known.size) { known[it].timestamp }
         return lookup@{ t ->
             if (known.isEmpty()) return@lookup null
             val i = times.binarySearch(t).let { if (it >= 0) it else -it - 1 }
             val nearest = listOfNotNull(known.getOrNull(i - 1), known.getOrNull(i)).minBy { abs(it.timestamp - t) }
-            nearest.outsideAbsHumidity?.takeIf { abs(nearest.timestamp - t) <= OUTSIDE_MAX_AGE_MS }
+            value(nearest)?.takeIf { abs(nearest.timestamp - t) <= OUTSIDE_MAX_AGE_MS }
         }
     }
 
     /**
      * [samples] of one room, sorted by time. [outsideHumidity] gives the outside water vapour in
-     * g/m³ at a time (see [outsideHumidity]); null = unknown.
+     * g/m³ at a time (see [outsideHumidity]); null = unknown. [expectedCooling] gives the cooling
+     * rate the room model expects (see [expectedCooling]); null = no model yet.
      */
-    fun detect(samples: List<RoomSample>, outsideHumidity: (Long) -> Double? = { null }): List<WindowEvent> {
+    fun detect(
+        samples: List<RoomSample>,
+        outsideHumidity: (Long) -> Double? = { null },
+        expectedCooling: (Long, Double) -> Double? = { _, _ -> null },
+    ): List<WindowEvent> {
         val events = mutableListOf<WindowEvent>()
         var open: WindowEvent? = null
         // Since when the temperature of `a` has been reported unchanged.
@@ -186,7 +212,10 @@ object WindowDetector {
             val byTemperature = drop >= MIN_DROP && rateSinceChange >= MIN_DROP_RATE
             val byHumidity = usableAbsDrop != null && usableAbsDrop >= ABS_HUMIDITY_DROP && drop >= HUMIDITY_MIN_TEMP_DROP
             val byStrongDrop = drop >= STRONG_DROP && drop / (step / 3_600_000.0) >= MIN_DROP_RATE
-            if (byTemperature || byHumidity || byStrongDrop) {
+            val byModel = drop >= MIN_DROP && expectedCooling(a.timestamp, ta)?.let { expected ->
+                rateSinceChange >= maxOf(MODEL_FACTOR * expected, MIN_MODEL_RATE)
+            } == true
+            if (byTemperature || byHumidity || byStrongDrop || byModel) {
                 lastClosed = null
                 open = WindowEvent(
                     start = a.timestamp,

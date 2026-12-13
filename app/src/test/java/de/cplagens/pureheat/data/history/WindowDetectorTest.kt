@@ -171,13 +171,13 @@ class WindowDetectorTest {
         // Same samples as coolingWithoutDrierAirIsNoWindow, but outside 9 g/m³ vs. ~9.7 inside:
         // airing can't lower the humidity, so the fast temperature drop alone counts.
         val samples = listOf(s(0, 22.0, rh = 50), s(1, 21.4, rh = 52))
-        assertEquals(0L, WindowDetector.detect(samples) { 9.0 }.single().start)
+        assertEquals(0L, WindowDetector.detect(samples, outsideHumidity = { 9.0 }).single().start)
     }
 
     @Test
     fun dryOutsideAirKeepsTheHumidityRule() {
         val samples = listOf(s(0, 22.0, rh = 50), s(1, 21.4, rh = 52))
-        assertTrue(WindowDetector.detect(samples) { 4.0 }.isEmpty())
+        assertTrue(WindowDetector.detect(samples, outsideHumidity = { 4.0 }).isEmpty())
     }
 
     @Test
@@ -213,5 +213,36 @@ class WindowDetectorTest {
         val cleaned = WindowDetector.withoutWindowTimes(samples, WindowDetector.detect(samples))
         assertEquals(null, cleaned[3].valvePosition)
         assertEquals(0.0, cleaned[0].valvePosition!!, 0.0)
+    }
+
+    // k·(T − Tₐ) = 0.008 · (22 − 7) ≈ 0.12 K/h expected; 3× ≈ 0.36 K/h.
+    private val weather = listOf(WeatherSample(0, 7.0), WeatherSample(4 * 3_600_000L, 7.0))
+    private val model: (Long, Double) -> Double? = WindowDetector.expectedCooling(0.008, weather)
+
+    @Test
+    fun coolingFarFasterThanTheModelIsAWindow() {
+        // −0.3 K in 45 min = 0.4 K/h: below the fixed 0.6 K/h, but > 3× what the room normally loses.
+        val samples = listOf(22.0, 22.0, 22.0, 21.7, 21.6).mapIndexed { i, t -> s(i, t) }
+        assertTrue(WindowDetector.detect(samples).isEmpty())
+        val e = WindowDetector.detect(samples, expectedCooling = model).single()
+        assertEquals(2 * quarter, e.start)
+    }
+
+    @Test
+    fun normalCoolingWithModelIsNoWindow() {
+        // −0.3 K in 2 h (0.15 K/h): about what the model expects.
+        val samples = (0..8).map { s(it, if (it < 8) 22.0 else 21.7) }
+        assertTrue(WindowDetector.detect(samples, expectedCooling = model).isEmpty())
+    }
+
+    @Test
+    fun modelCriterionNeedsKAndOutsideTemperature() {
+        assertNull(WindowDetector.expectedCooling(null, weather)(0, 22.0))
+        assertNull(WindowDetector.expectedCooling(0.008, emptyList())(0, 22.0))
+        assertEquals(0.12, model(0, 22.0)!!, 1e-9)
+        // Mild day, small indoor/outdoor difference: the floor keeps it from firing on sensor steps.
+        val mild = WindowDetector.expectedCooling(0.008, listOf(WeatherSample(0, 20.0)))
+        val samples = listOf(22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 21.7).mapIndexed { i, t -> s(i, t) }
+        assertTrue(WindowDetector.detect(samples, expectedCooling = mild).isEmpty())
     }
 }

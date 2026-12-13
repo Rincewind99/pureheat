@@ -125,7 +125,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     .mapValues { (id, s) ->
                         // The room description decides what can happen there: no windows → no open window.
                         val props = descriptions[id]?.properties
-                        val windows = if (props?.hasWindows == false) emptyList() else WindowDetector.detect(s, outsideHumidity)
+                        // Same windows as the model: its k (from the last fit) also flags cooling far faster than expected.
+                        val windows = if (props?.hasWindows == false) emptyList() else WindowDetector.detect(
+                            s, outsideHumidity, WindowDetector.expectedCooling((_ui.value as? UiState.Dashboard)?.insights?.get(id)?.model?.windowK, weather),
+                        )
                         val bathing = if (props?.hasBathing == true) BathingDetector.detect(s) else emptyList()
                         RoomHistory(s, HistoryAnalysis.stalledHeating(s), windows, bathing)
                     }
