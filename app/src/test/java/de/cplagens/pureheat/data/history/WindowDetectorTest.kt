@@ -247,6 +247,47 @@ class WindowDetectorTest {
     }
 
     @Test
+    fun openingInSmallStepsIsAWindow() {
+        // Long flat stretch, then 0.2 + 0.2 K in 30 min: no single step counts, together they do.
+        val samples = listOf(m(0, 22.0), m(60, 22.0), m(120, 22.0), m(135, 21.8), m(150, 21.6))
+        val e = WindowDetector.detect(samples).single()
+        assertEquals(120 * 60_000L, e.start)
+        assertEquals(0.4, e.drop, 1e-9)
+    }
+
+    @Test
+    fun slowStepsAfterTheFirstAreNoWindow() {
+        // Sensor steps of 0.2 K every hour: 0.2 K/h after the first step is normal cooling.
+        val samples = listOf(m(0, 22.0), m(60, 22.0), m(120, 21.8), m(150, 21.8), m(180, 21.6), m(240, 21.4))
+        assertTrue(WindowDetector.detect(samples).isEmpty())
+    }
+
+    @Test
+    fun smallStepsWithoutDrierAirAreNoWindow() {
+        val samples = listOf(m(0, 22.0, 45), m(120, 22.0, 45), m(135, 21.8, 46), m(150, 21.6, 47))
+        assertTrue(WindowDetector.detect(samples).isEmpty())
+    }
+
+    @Test
+    fun smallStepsWithHeatingInBetweenAreNoWindow() {
+        val samples = listOf(s(0, 22.0), s(1, 21.8, valve = 0.4), s(2, 21.6))
+        assertTrue(WindowDetector.detect(samples).isEmpty())
+    }
+
+    @Test
+    fun smallStepsFasterThanTheModelAreAWindow() {
+        // 0.2 + 0.2 K, the second in 30 min (0.4 K/h): below the fixed 0.6 K/h.
+        val samples = listOf(m(0, 22.0), m(60, 22.0), m(75, 21.8), m(105, 21.6))
+        assertTrue(WindowDetector.detect(samples).isEmpty())
+        // Leaky room on a frosty day: 3 × 0.008 · 21.8 ≈ 0.52 K/h, so 0.4 K/h is normal.
+        val leaky = WindowDetector.expectedCooling(0.008, listOf(WeatherSample(0, 0.0)))
+        assertTrue(WindowDetector.detect(samples, expectedCooling = leaky).isEmpty())
+        // Well insulated room: 3 × 0.004 · 14.8 ≈ 0.18 K/h (floor 0.3 K/h), 0.4 K/h is a window.
+        val tight = WindowDetector.expectedCooling(0.004, listOf(WeatherSample(0, 7.0)))
+        assertEquals(60 * 60_000L, WindowDetector.detect(samples, expectedCooling = tight).single().start)
+    }
+
+    @Test
     fun modelCriterionNeedsKAndOutsideTemperature() {
         assertNull(WindowDetector.expectedCooling(null, weather)(0, 22.0))
         assertNull(WindowDetector.expectedCooling(0.008, emptyList())(0, 22.0))

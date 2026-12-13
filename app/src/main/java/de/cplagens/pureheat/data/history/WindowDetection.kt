@@ -57,7 +57,12 @@ data class WindowEvent(
  * - **faster than the model:** once the room's heat loss k is known, a fall of ≥ 0.3 K at
  *   ≥ [MODEL_FACTOR]× the rate the model expects (k·(T − Tₐ), at least [MIN_MODEL_RATE]) also counts
  *   as opened – airing on a mild day or a tilted window cools slower than 0.6 K/h but still far
- *   faster than walls and floor let the heat out.
+ *   faster than walls and floor let the heat out;
+ * - **in several small steps:** the sensor may report an opening as 0.2 + 0.2 K. Over a falling
+ *   stretch (valve closed, at most [FALL_WINDOW_MS]) the total drop counts if it is ≥ 0.4 K, the
+ *   room keeps falling *after* the first step by ≥ [MIN_FOLLOW_DROP] at ≥ [MIN_STEPS_RATE] (or the
+ *   model rate) and the whole fall, timed from the last sample before it, is that fast too. The
+ *   first step alone is ambiguous (see below), the following ones are not.
  *
  * Some sensors only report changes of ~0.3–0.4 K, so after hours of the same value a slow cooling
  * shows up as one sudden step. The rate is therefore taken since the value *first appeared*, not
@@ -90,6 +95,17 @@ object WindowDetector {
     const val REOPEN_MS = 3 * 3_600_000L
     const val MAX_STEP_MS = 75 * 60_000L
     const val MAX_OPEN_MS = 16 * 3_600_000L
+    /** How far back a fall in several small steps may start. */
+    const val FALL_WINDOW_MS = 3 * 3_600_000L
+    /** After the first step of a fall in small steps the room must fall at least this much more. */
+    const val MIN_FOLLOW_DROP = 0.2
+    /** Total drop over several small steps; 0.3 K in 0.1 K steps is still within normal cooling noise. */
+    const val MIN_STEPS_DROP = 0.4
+    /**
+     * K/h for a fall in small steps: a room right after the heating stops can fall steadily at
+     * ~0.6 K/h, which in 0.1–0.2 K steps looks the same; an opening is faster.
+     */
+    const val MIN_STEPS_RATE = 0.8
     private const val CLOSED = 0.05
 
     /** Temperature differences rounded to 0.01 K, so 21.4 − 21.2 (0.1999… in Double) counts as 0.2. */
@@ -146,10 +162,17 @@ object WindowDetector {
         var runStart = 0L
         // Last event closed by a rise, while it may still turn out to be a wobble.
         var lastClosed: WindowEvent? = null
+        // First sample of the current stretch with the valve closed and the temperature not rising.
+        var fallStart = 0
 
         for (i in 1 until samples.size) {
             val a = samples[i - 1]
             val b = samples[i]
+            val ta0 = a.actualTemperature
+            val tb0 = b.actualTemperature
+            if (ta0 == null || tb0 == null || b.timestamp - a.timestamp > MAX_STEP_MS ||
+                valveOpen(a) || valveOpen(b) || diff(tb0, ta0) > 0
+            ) fallStart = i
             if (a.actualTemperature != runTemperature) {
                 runTemperature = a.actualTemperature
                 runStart = a.timestamp
@@ -209,30 +232,16 @@ object WindowDetector {
                 }
             }
             if (step > MAX_STEP_MS) continue
-            if ((a.valvePosition ?: 1.0) > CLOSED || (b.valvePosition ?: 1.0) > CLOSED) continue
-            val drop = diff(ta, tb)
-            val humidityDrop = if (a.humidity != null && b.humidity != null) a.humidity - b.humidity else null
-            val inside = a.humidity?.let { absoluteHumidity(ta, it) }
-            val absDrop = if (inside != null && b.humidity != null) inside - absoluteHumidity(tb, b.humidity) else null
-            // The humidity only tells something if the outside air is clearly drier than the room.
-            val outside = outsideHumidity(a.timestamp)
-            val tells = inside != null && (outside == null || inside - outside >= DRY_OUTSIDE)
-            val usableAbsDrop = absDrop?.takeIf { tells }
-            // No drier outside air came in: cooling without a window (or a sensor step).
-            if (usableAbsDrop != null && usableAbsDrop < MIN_ABS_HUMIDITY_DROP) continue
-            val rateSinceChange = drop / ((b.timestamp - runStart) / 3_600_000.0)
-            val byTemperature = drop >= MIN_DROP && rateSinceChange >= MIN_DROP_RATE
-            val byHumidity = usableAbsDrop != null && usableAbsDrop >= ABS_HUMIDITY_DROP && drop >= HUMIDITY_MIN_TEMP_DROP
-            val byStrongDrop = drop >= STRONG_DROP && drop / (step / 3_600_000.0) >= MIN_DROP_RATE
-            val byModel = drop >= MIN_DROP && expectedCooling(a.timestamp, ta)?.let { expected ->
-                rateSinceChange >= maxOf(MODEL_FACTOR * expected, MIN_MODEL_RATE)
-            } == true
-            if (byTemperature || byHumidity || byStrongDrop || byModel) {
+            if (valveOpen(a) || valveOpen(b)) continue
+            val start = if (opensInOneStep(a, ta, runStart, b, tb, outsideHumidity, expectedCooling)) a
+            else opensInSmallSteps(samples, fallStart, i, tb, outsideHumidity, expectedCooling)
+            if (start != null) {
+                val humidityDrop = if (start.humidity != null && b.humidity != null) start.humidity - b.humidity else null
                 lastClosed = null
                 open = WindowEvent(
-                    start = a.timestamp,
+                    start = start.timestamp,
                     end = null,
-                    startTemperature = ta,
+                    startTemperature = start.actualTemperature!!,
                     minTemperature = tb,
                     humidityDrop = humidityDrop?.takeIf { it > 0 },
                 )
@@ -240,6 +249,91 @@ object WindowDetector {
         }
         open?.let { events += it }
         return events
+    }
+
+    private fun valveOpen(s: RoomSample) = (s.valvePosition ?: 1.0) > CLOSED
+
+    /**
+     * Absolute humidity drop from [a] to [b] in g/m³ if it tells something (the outside air is
+     * clearly drier than the room, or unknown); null otherwise or without humidity.
+     */
+    private fun usableAbsDrop(a: RoomSample, ta: Double, b: RoomSample, tb: Double, outsideHumidity: (Long) -> Double?): Double? {
+        val inside = a.humidity?.let { absoluteHumidity(ta, it) } ?: return null
+        val hb = b.humidity ?: return null
+        val outside = outsideHumidity(a.timestamp)
+        if (outside != null && inside - outside < DRY_OUTSIDE) return null
+        return inside - absoluteHumidity(tb, hb)
+    }
+
+    /** True if the room fell fast enough to count as opened at [rate] K/h (fixed or model rule). */
+    private fun fastEnough(
+        rate: Double,
+        t: Long,
+        temperature: Double,
+        expectedCooling: (Long, Double) -> Double?,
+        fixedRate: Double = MIN_DROP_RATE,
+    ) = rate >= fixedRate - 1e-9 || expectedCooling(t, temperature)?.let { expected ->
+            rate >= maxOf(MODEL_FACTOR * expected, MIN_MODEL_RATE)
+        } == true
+
+    /** Opening between two neighbouring samples; [since] = when the value of [a] first appeared. */
+    private fun opensInOneStep(
+        a: RoomSample,
+        ta: Double,
+        since: Long,
+        b: RoomSample,
+        tb: Double,
+        outsideHumidity: (Long) -> Double?,
+        expectedCooling: (Long, Double) -> Double?,
+    ): Boolean {
+        val drop = diff(ta, tb)
+        val absDrop = usableAbsDrop(a, ta, b, tb, outsideHumidity)
+        // No drier outside air came in: cooling without a window (or a sensor step).
+        if (absDrop != null && absDrop < MIN_ABS_HUMIDITY_DROP) return false
+        val rateSinceChange = drop / ((b.timestamp - since) / 3_600_000.0)
+        val byRate = drop >= MIN_DROP && fastEnough(rateSinceChange, a.timestamp, ta, expectedCooling)
+        val byHumidity = absDrop != null && absDrop >= ABS_HUMIDITY_DROP && drop >= HUMIDITY_MIN_TEMP_DROP
+        val byStrongDrop = drop >= STRONG_DROP && drop / ((b.timestamp - a.timestamp) / 3_600_000.0) >= MIN_DROP_RATE
+        return byRate || byHumidity || byStrongDrop
+    }
+
+    /**
+     * Opening spread over several small steps within the falling stretch [fallStart]..[i]: the
+     * latest sample before a step down from which the room fell ≥ [MIN_STEPS_DROP] in total and, after
+     * that first step, by ≥ [MIN_FOLLOW_DROP], both at an opening rate. Null if there is none.
+     */
+    private fun opensInSmallSteps(
+        samples: List<RoomSample>,
+        fallStart: Int,
+        i: Int,
+        tb: Double,
+        outsideHumidity: (Long) -> Double?,
+        expectedCooling: (Long, Double) -> Double?,
+    ): RoomSample? {
+        val b = samples[i]
+        for (j in i - 2 downTo fallStart) {
+            val anchor = samples[j]
+            if (b.timestamp - anchor.timestamp > FALL_WINDOW_MS) return null
+            val t0 = anchor.actualTemperature ?: return null
+            val next = samples[j + 1]
+            val t1 = next.actualTemperature ?: return null
+            if (diff(t0, t1) <= 0) continue // no step down right after this sample
+            val total = diff(t0, tb)
+            if (total < MIN_STEPS_DROP) continue
+            val follow = diff(t1, tb)
+            if (follow < MIN_FOLLOW_DROP) continue
+            val absDrop = usableAbsDrop(anchor, t0, b, tb, outsideHumidity)
+            if (absDrop != null && absDrop < MIN_ABS_HUMIDITY_DROP) continue
+            // The first step may be a slow cooling the sensor reports late, so the rest must be fast
+            // on its own; and the whole fall too, measured from the last sample before it (with
+            // fine sensor steps a single step timed from its first sample looks too fast).
+            val followRate = follow / ((b.timestamp - next.timestamp) / 3_600_000.0)
+            val totalRate = total / ((b.timestamp - anchor.timestamp) / 3_600_000.0)
+            if (fastEnough(followRate, next.timestamp, t1, expectedCooling, MIN_STEPS_RATE) &&
+                fastEnough(totalRate, anchor.timestamp, t0, expectedCooling, MIN_STEPS_RATE)
+            ) return anchor
+        }
+        return null
     }
 
     /** Rise of the absolute humidity from [a] to [b] in g/m³; null without humidity. */

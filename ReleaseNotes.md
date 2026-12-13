@@ -12,6 +12,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
   week before. Explained in the help.
 - Open-window detection: once the room model knows a room, cooling much faster than expected
   (e.g. a tilted window on a mild day) is recognised too, not only sudden drops.
+- Open-window detection: an opening the sensor reports in several small steps (e.g. 0.2 + 0.2 K)
+  is recognised too.
 - Open windows: if the heating ran while the window was open (≥ 15 min), the window line says how
   long – a hint that the heating profile heats into the open window.
 
