@@ -714,4 +714,5 @@
     <string name="valve_hours_same">mais ou menos igual à semana anterior (ajustado ao tempo)</string>
     <string name="help_valve_hours_title">Tempo de aquecimento (horas de válvula)</string>
     <string name="help_valve_hours_text">A vista geral mostra quanto tempo as válvulas estiveram abertas nos últimos 7 dias, somado em todos os circuitos: um circuito totalmente aberto durante uma hora é uma hora de válvula. Para comparar com a semana anterior, cada semana é dividida pelos seus graus-dia de aquecimento (quanto e durante quanto tempo esteve abaixo de 15 °C lá fora), para que uma semana mais fria não pareça pior. A comparação aparece quando ambas as semanas estão registadas quase sem falhas e fez frio suficiente. As horas de válvula medem tempo de aquecimento, não energia.</string>
+    <string name="window_heating_meanwhile">" · aquecimento ligado %d min entretanto"</string>
 </resources>

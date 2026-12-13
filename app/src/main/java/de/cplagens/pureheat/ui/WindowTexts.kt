@@ -19,12 +19,17 @@ internal object WindowTexts {
     fun dashboardLine(ctx: Context, events: List<WindowEvent>): String? {
         val last = events.lastOrNull() ?: return null
         val end = last.end
-        return when {
+        val base = when {
             end == null -> ctx.getString(R.string.window_open_since, time(ctx, last.start), last.drop)
             last.closeDetected -> ctx.getString(R.string.window_open_from_to, time(ctx, last.start), time(ctx, end), last.drop)
             else -> ctx.getString(R.string.window_open_at_least, time(ctx, last.start), time(ctx, end), last.drop)
         }
+        return base + heating(ctx, last)
     }
+
+    /** " · heating ran 45 min meanwhile" when the valve was open for a while during the event. */
+    private fun heating(ctx: Context, e: WindowEvent): String =
+        e.heatingMinutesWorthAHint?.let { ctx.getString(R.string.window_heating_meanwhile, it) }.orEmpty()
 
     /** One line per event for the detail view. */
     fun describe(ctx: Context, e: WindowEvent): String {
@@ -34,7 +39,8 @@ internal object WindowTexts {
             else -> ctx.getString(R.string.window_end_unknown, time(ctx, e.end))
         }
         val base = ctx.getString(R.string.window_event, dayTime(ctx, e.start), end, e.startTemperature, e.minTemperature)
-        return e.humidityDrop?.let { base + ctx.getString(R.string.window_humidity_drop, it) } ?: base
+        val humidity = e.humidityDrop?.let { ctx.getString(R.string.window_humidity_drop, it) }.orEmpty()
+        return base + humidity + heating(ctx, e)
     }
 }
 

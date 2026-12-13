@@ -25,8 +25,17 @@ data class WindowEvent(
      * the last moment we know it was still open (gap in the data, time limit).
      */
     val closeDetected: Boolean = false,
+    /** How long the valve was open while the window was open (heat lost to the outside), in ms. */
+    val heatingMs: Long = 0,
 ) {
     val drop: Double get() = startTemperature - minTemperature
+
+    /** Heating minutes worth a hint, else null (a few minutes are only the valve settling). */
+    val heatingMinutesWorthAHint: Int? get() = (heatingMs / 60_000L).toInt().takeIf { it >= MIN_HEATING_HINT_MINUTES }
+
+    companion object {
+        const val MIN_HEATING_HINT_MINUTES = 15
+    }
 }
 
 /**
@@ -179,7 +188,10 @@ object WindowDetector {
                         lastClosed = event
                         open = null
                     }
-                    else -> open = current.copy(minTemperature = minOf(current.minTemperature, tb))
+                    else -> open = current.copy(
+                        minTemperature = minOf(current.minTemperature, tb),
+                        heatingMs = current.heatingMs + if (heating) step else 0L,
+                    )
                 }
                 continue
             }

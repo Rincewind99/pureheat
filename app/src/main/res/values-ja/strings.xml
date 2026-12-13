@@ -708,4 +708,5 @@
     <string name="valve_hours_same">前の週とほぼ同じ（天候補正）</string>
     <string name="help_valve_hours_title">暖房時間（バルブ時間）</string>
     <string name="help_valve_hours_text">概要には、過去7日間にバルブが開いていた時間をすべての暖房回路で合計して表示します。1つの回路が1時間全開ならば1バルブ時間です。前の週と比較するため、各週をその暖房度日（屋外が15 °Cをどれだけ、どのくらいの時間下回ったか）で割るので、寒い週が悪く見えることはありません。比較は、両方の週がほぼ欠けなく記録され、十分に寒かった場合に表示されます。バルブ時間は暖房時間を表し、エネルギーではありません。</string>
+    <string name="window_heating_meanwhile">" · その間 暖房 %d 分"</string>
 </resources>

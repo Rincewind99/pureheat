@@ -711,4 +711,5 @@
     <string name="valve_hours_same">önceki haftayla yaklaşık aynı (hava düzeltmeli)</string>
     <string name="help_valve_hours_title">Isıtma süresi (vana saati)</string>
     <string name="help_valve_hours_text">Genel bakış, son 7 günde vanaların ne kadar süre açık kaldığını tüm ısıtma devreleri üzerinden toplayarak gösterir: bir devrenin bir saat tamamen açık olması bir vana saatidir. Önceki haftayla karşılaştırmak için her hafta kendi ısıtma derece günlerine bölünür (dışarısı ne kadar ve ne kadar süre 15 °C altındaydı), böylece daha soğuk bir hafta daha kötü görünmez. Karşılaştırma, iki hafta da neredeyse boşluksuz kaydedildiğinde ve yeterince soğuk olduğunda görünür. Vana saatleri enerjiyi değil, ısıtma süresini ölçer.</string>
+    <string name="window_heating_meanwhile">" · bu sırada ısıtma %d dk çalıştı"</string>
 </resources>

@@ -72,6 +72,17 @@ class WindowDetectorTest {
         val e = WindowDetector.detect(samples).single()
         assertEquals(8 * quarter, e.end)
         assertTrue(e.closeDetected)
+        // Valve open in samples 3–7; the closing step itself doesn't count: 5 quarters.
+        assertEquals(5 * quarter, e.heatingMs)
+        assertEquals(75, e.heatingMinutesWorthAHint)
+    }
+
+    @Test
+    fun noHeatingHintWithoutHeating() {
+        val temps = listOf(23.2, 23.2, 23.2, 22.7, 22.3, 22.0, 21.8, 21.6, 21.5, 21.8, 22.0)
+        val e = WindowDetector.detect(temps.mapIndexed { i, t -> s(i, t) }).single()
+        assertEquals(0L, e.heatingMs)
+        assertNull(e.heatingMinutesWorthAHint)
     }
 
     @Test
