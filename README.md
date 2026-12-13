@@ -11,13 +11,15 @@
 <p align="center">
   <b>See what your floor heating is really doing.</b><br>
   Android app for Homematic IP floor heating – shows what the official app doesn't,
-  and learns how each room behaves.
+  and learns how each room behaves.<br>
+  Connects via the <b>Homematic IP Cloud</b> <i>or</i> your own <b>Home Assistant</b> – your choice.
 </p>
 
 <p align="center">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
+  <img src="https://img.shields.io/badge/Connects%20via-HmIP%20Cloud%20%7C%20Home%20Assistant-18BCF2?logo=homeassistant&logoColor=white" alt="Connects via Homematic IP Cloud or Home Assistant">
   <img src="https://img.shields.io/badge/Languages-12-14B8A6" alt="12 languages">
   <img src="https://img.shields.io/badge/Ads%20%26%20tracking-none-0B3B5B" alt="No ads, no tracking">
 </p>
@@ -51,6 +53,16 @@ The official app shows target and current temperature – but not **what is happ
 manifold**. With floor heating in a slow-reacting screed, that is exactly what matters: Which circuit
 is heating right now? How far is the valve open? How long does the bathroom take to warm up in the
 morning? PureHeat answers these questions from the data your system already provides.
+
+## Two ways to connect
+
+You choose on the setup screen:
+
+- **Homematic IP Cloud** – the access point **HmIP-HAP** with its usual cloud connection. Pairing:
+  enter the SGTIN, press the button on the access point.
+- **Home Assistant** – your own server with the **Homematic(IP) Local** integration (e.g. a
+  CCU/OpenCCU). Local, https only, no Homematic cloud involved; network search, suggested assignment
+  of circuits/rooms, live updates and the history its recorder already holds (up to 30 days).
 
 ## Features
 
@@ -88,12 +100,6 @@ morning? PureHeat answers these questions from the data your system already prov
 - **Manual mode**: a fixed temperature until you switch back to the profile.
 - Before every save a **list of changes** and a confirmation, a **backup** beforehand, and a
   **read-back check** afterwards that the cloud applied everything correctly.
-
-### 🏠 Cloud or Home Assistant
-- Connect via the **Homematic IP Cloud** (access point HmIP-HAP) or your own **Home Assistant**
-  with the Homematic(IP) Local integration (e.g. a CCU/OpenCCU) – local, https only.
-- With Home Assistant: network search, suggested assignment of circuits/rooms, live updates and the
-  history its recorder already holds (up to 30 days).
 
 ### 🌍 And also
 - 12 languages (English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Turkish,
@@ -140,9 +146,9 @@ automatically after that. Export and import only happen when you trigger them.
 
 ## Requirements
 
-- Homematic IP with Access Point **HmIP-HAP** and cloud connection, **or** Home Assistant with the
-  Homematic(IP) Local integration (CCU/OpenCCU),
-  reachable via https
+- **One** of the two connections (see [Two ways to connect](#two-ways-to-connect)):
+  - Homematic IP Cloud: Access Point **HmIP-HAP** with cloud connection, or
+  - Home Assistant with the Homematic(IP) Local integration (CCU/OpenCCU), reachable via https
 - Floor heating actuator (e.g. HmIP-FAL) with wall thermostats
 - Android 8.0 or newer; for the AI features a device with Gemini Nano (otherwise keyword detection)
 
@@ -150,12 +156,12 @@ automatically after that. Export and import only happen when you trigger them.
 
 1. Install the app from [Google Play](https://play.google.com/store/apps/details?id=de.cplagens.pureheat)
    (from version 1.0.0) or build it yourself: `./gradlew installDebug`
-2. Enter the SGTIN of the Access Point in the app (printed on the sticker under the device).
-3. When the app asks for it, press the blue button on the Access Point.
-
-With Home Assistant instead: choose "Home Assistant" on the setup screen, enter the https address
-(or "Search the network") and a long-lived access token, confirm the certificate fingerprint if it
-is self-signed, then check the suggested assignment. "Cloud or Home Assistant? ›" explains both.
+2. Choose your connection on the setup screen ("Cloud or Home Assistant? ›" explains both):
+   - **Homematic IP Cloud:** enter the SGTIN of the Access Point (printed on the sticker under the
+     device); when the app asks for it, press the blue button on the Access Point.
+   - **Home Assistant:** enter the https address (or "Search the network") and a long-lived access
+     token, confirm the certificate fingerprint if it is self-signed, then check the suggested
+     assignment.
 
 Done – from now on PureHeat records in the background and the room model learns more every day.
 
