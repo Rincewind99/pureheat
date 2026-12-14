@@ -62,7 +62,10 @@ data class WindowEvent(
  *   stretch (valve closed, at most [FALL_WINDOW_MS]) the total drop counts if it is ≥ 0.4 K, the
  *   room keeps falling *after* the first step by ≥ [MIN_FOLLOW_DROP] at ≥ [MIN_STEPS_RATE] (or the
  *   model rate) and the whole fall, timed from the last sample before it, is that fast too. The
- *   first step alone is ambiguous (see below), the following ones are not.
+ *   first step alone is ambiguous (see below), the following ones are not;
+ * - **while heating:** with the valve open (or just opening) only a clear drop of ≥ [HEATING_DROP] at
+ *   ≥ [HEATING_DROP_RATE] that takes the room below its lowest value of the hour before counts – not
+ *   the air of a shower or the sun cooling back down.
  *
  * Some sensors only report changes of ~0.3–0.4 K, so after hours of the same value a slow cooling
  * shows up as one sudden step. The rate is therefore taken since the value *first appeared*, not
@@ -106,6 +109,13 @@ object WindowDetector {
      * ~0.6 K/h, which in 0.1–0.2 K steps looks the same; an opening is faster.
      */
     const val MIN_STEPS_RATE = 0.8
+    /** Drop with the valve open that counts as opened (floor heating can't hold the room, but rarely fails this fast). */
+    const val HEATING_DROP = 0.5
+    /** K/h for [HEATING_DROP]. */
+    const val HEATING_DROP_RATE = 1.0
+    /** With the valve open the room must also fall this far below its lowest value of the last [RECENT_MS]. */
+    const val HEATING_BELOW_RECENT = 0.3
+    private const val RECENT_MS = 3_600_000L
     private const val CLOSED = 0.05
 
     /** Temperature differences rounded to 0.01 K, so 21.4 − 21.2 (0.1999… in Double) counts as 0.2. */
@@ -232,8 +242,9 @@ object WindowDetector {
                 }
             }
             if (step > MAX_STEP_MS) continue
-            if (valveOpen(a) || valveOpen(b)) continue
-            val start = if (opensInOneStep(a, ta, runStart, b, tb, outsideHumidity, expectedCooling)) a
+            val start = if (valveOpen(a) || valveOpen(b)) {
+                a.takeIf { opensWhileHeating(samples, i, ta, runStart, tb, outsideHumidity) }
+            } else if (opensInOneStep(a, ta, runStart, b, tb, outsideHumidity, expectedCooling)) a
             else opensInSmallSteps(samples, fallStart, i, tb, outsideHumidity, expectedCooling)
             if (start != null) {
                 val humidityDrop = if (start.humidity != null && b.humidity != null) start.humidity - b.humidity else null
@@ -295,6 +306,37 @@ object WindowDetector {
         val byHumidity = absDrop != null && absDrop >= ABS_HUMIDITY_DROP && drop >= HUMIDITY_MIN_TEMP_DROP
         val byStrongDrop = drop >= STRONG_DROP && drop / ((b.timestamp - a.timestamp) / 3_600_000.0) >= MIN_DROP_RATE
         return byRate || byHumidity || byStrongDrop
+    }
+
+    /**
+     * Opening between [samples] i−1 and [i] with the valve open (or opening – the thermostat often
+     * reacts to the cold air): floor heating warms far too slowly to stop the fall, but it may also
+     * be the air from a shower or the sun cooling back down. So only a clear, fast drop counts
+     * ([HEATING_DROP] at [HEATING_DROP_RATE], rate since the value first appeared) that also takes the
+     * room ≥ [HEATING_BELOW_RECENT] below its lowest value of the hour before; humidity veto as usual.
+     */
+    private fun opensWhileHeating(
+        samples: List<RoomSample>,
+        i: Int,
+        ta: Double,
+        since: Long,
+        tb: Double,
+        outsideHumidity: (Long) -> Double?,
+    ): Boolean {
+        val a = samples[i - 1]
+        val b = samples[i]
+        val drop = diff(ta, tb)
+        if (drop < HEATING_DROP) return false
+        if (drop / ((b.timestamp - since) / 3_600_000.0) < HEATING_DROP_RATE - 1e-9) return false
+        val absDrop = usableAbsDrop(a, ta, b, tb, outsideHumidity)
+        if (absDrop != null && absDrop < MIN_ABS_HUMIDITY_DROP) return false
+        var recentMin = ta
+        for (j in i - 2 downTo 0) {
+            val s = samples[j]
+            if (a.timestamp - s.timestamp > RECENT_MS) break
+            s.actualTemperature?.let { recentMin = minOf(recentMin, it) }
+        }
+        return diff(recentMin, tb) >= HEATING_BELOW_RECENT
     }
 
     /**

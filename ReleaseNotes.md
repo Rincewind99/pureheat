@@ -14,6 +14,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
   (e.g. a tilted window on a mild day) is recognised too, not only sudden drops.
 - Open-window detection: an opening the sensor reports in several small steps (e.g. 0.2 + 0.2 K)
   is recognised too.
+- Open-window detection: a window opened while the heating is on (or the valve opens because of
+  the cold air) is recognised too, if the room drops clearly and fast.
 - Open windows: if the heating ran while the window was open (≥ 15 min), the window line says how
   long – a hint that the heating profile heats into the open window.
 

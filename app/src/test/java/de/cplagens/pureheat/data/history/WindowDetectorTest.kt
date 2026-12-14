@@ -49,10 +49,32 @@ class WindowDetectorTest {
     }
 
     @Test
-    fun noDetectionWhileHeating() {
-        // Valve open: temperature changes are the heating's business.
-        val samples = listOf(s(0, 22.0, valve = 1.0), s(1, 21.4, valve = 1.0))
-        assertTrue(WindowDetector.detect(samples).isEmpty())
+    fun slowFallWhileHeatingIsNoWindow() {
+        // Valve open, floor still warming up: the room falls a bit further, slowly.
+        val temps = listOf(21.0, 20.9, 20.8, 20.7, 20.6, 20.5)
+        assertTrue(WindowDetector.detect(temps.mapIndexed { i, t -> s(i, t, valve = 1.0) }).isEmpty())
+    }
+
+    @Test
+    fun fastDropWhileHeatingIsAWindow() {
+        val samples = listOf(s(0, 22.0, valve = 0.6), s(1, 22.0, valve = 0.6), s(2, 21.4, valve = 0.6), s(3, 21.1, valve = 0.8))
+        val e = WindowDetector.detect(samples).single()
+        assertEquals(quarter, e.start)
+        assertEquals(0.9, e.drop, 1e-9)
+    }
+
+    @Test
+    fun valveOpeningBecauseOfTheColdAirIsAWindow() {
+        // The thermostat opens the valve in reaction to the falling temperature.
+        val samples = listOf(s(0, 22.0), s(1, 22.0), s(2, 21.4, valve = 1.0), s(3, 21.2, valve = 1.0))
+        assertEquals(quarter, WindowDetector.detect(samples).single().start)
+    }
+
+    @Test
+    fun showerAirCoolingBackWhileHeatingIsNoWindow() {
+        // Shower warms the air by 0.8 K, then it falls back to where it was: no opening.
+        val temps = listOf(22.0, 22.0, 22.8, 22.2, 22.0)
+        assertTrue(WindowDetector.detect(temps.mapIndexed { i, t -> s(i, t, valve = 1.0) }).isEmpty())
     }
 
     @Test
