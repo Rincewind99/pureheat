@@ -30,6 +30,7 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
   export/import.
 - Room order: rooms can be hidden from the dashboard (e.g. rooms without heaters), and the choice
   is included in export/import.
+- Room history also records the temperature measured at the valve when the cloud reports it.
 
 ## 2.0.0 – Home Assistant, manual mode and self check (December 2026)
 
