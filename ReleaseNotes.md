@@ -28,6 +28,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
 - Background recording interval is adjustable (Info): choose how often PureHeat fetches while
   something is changing; stable/night intervals scale with it. The setting is included in
   export/import.
+- Room order: rooms can be hidden from the dashboard (e.g. rooms without heaters), and the choice
+  is included in export/import.
 
 ## 2.0.0 – Home Assistant, manual mode and self check (December 2026)
 
