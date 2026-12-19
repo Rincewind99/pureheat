@@ -720,4 +720,6 @@
     <string name="profile_change_less">Aprox. %1$d%% menos tiempo de calefacción</string>
     <string name="profile_change_more">Aprox. %1$d%% más tiempo de calefacción</string>
     <string name="profile_change_same">Tiempo de calefacción casi igual</string>
+    <string name="airing_helps">Húmedo: ventilar ayuda ahora – el aire exterior es más seco.</string>
+    <string name="airing_not_now">Húmedo: ventilar apenas ayuda ahora – el aire exterior es casi igual de húmedo.</string>
 </resources>

@@ -56,6 +56,7 @@ Paths relative to `app/src/main/java/de/cplagens/pureheat/`.
 | `PollingPolicy.kt` | Pure logic: next fetch in 15 min (valve/target changing), 30 min (stable) or 60 min (night) |
 | `history/HistoryDatabase.kt` | Room DB `history.db` (version 10): `room_sample`, `circuit_sample`, `weather_sample`, `forecast_sample`, `prediction`, `room_model`, `comfort_day`, `comfort_window`, `solar_sample` |
 | `history/HistoryAnalysis.kt` | Pure analysis: warning "valve open but no heat", heat-up rate, phases "valve open/closed" (with dead-time minimum and end of free heat-up) |
+| `history/AiringAdvice.kt` | Pure: does airing dry a humid room now (room vs. outside water vapour in g/m³); hint on the dashboard |
 | `history/BathingDetection.kt` | Pure heuristic: showering/bathing from a quick rise in humidity; exclusion for the model |
 | `diagnosis/SelfCheck.kt` | Pure self check over `HeatingState` (incl. `DeviceDiagnostics`/`HomeDiagnostics`) + 14 days of history: radio, devices, circuits, recording, settings, model |
 | `RoomOrder.kt` | Pure logic: order of the room cards (thermostats after their room, saved order) |

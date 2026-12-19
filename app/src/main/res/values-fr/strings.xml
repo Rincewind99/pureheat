@@ -720,4 +720,6 @@
     <string name="profile_change_less">Environ %1$d%% de temps de chauffe en moins</string>
     <string name="profile_change_more">Environ %1$d%% de temps de chauffe en plus</string>
     <string name="profile_change_same">Temps de chauffe à peu près identique</string>
+    <string name="airing_helps">Humide : aérer aide maintenant – l\'air extérieur est plus sec.</string>
+    <string name="airing_not_now">Humide : aérer aide peu maintenant – l\'air extérieur est presque aussi humide.</string>
 </resources>

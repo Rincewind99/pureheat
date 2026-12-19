@@ -733,4 +733,6 @@
     <string name="profile_change_less">Etwa %1$d%% weniger Heizzeit</string>
     <string name="profile_change_more">Etwa %1$d%% mehr Heizzeit</string>
     <string name="profile_change_same">Etwa gleiche Heizzeit</string>
+    <string name="airing_helps">Feucht: Lüften hilft jetzt – die Außenluft ist trockener.</string>
+    <string name="airing_not_now">Feucht: Lüften hilft gerade kaum – die Außenluft ist etwa so feucht.</string>
 </resources>

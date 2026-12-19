@@ -717,4 +717,6 @@
     <string name="profile_change_less">Yaklaşık %%%1$d daha az ısıtma süresi</string>
     <string name="profile_change_more">Yaklaşık %%%1$d daha fazla ısıtma süresi</string>
     <string name="profile_change_same">Isıtma süresi hemen hemen aynı</string>
+    <string name="airing_helps">Nemli: şimdi havalandırmak işe yarar – dış hava daha kuru.</string>
+    <string name="airing_not_now">Nemli: şimdi havalandırmak pek işe yaramaz – dış hava neredeyse aynı nemde.</string>
 </resources>

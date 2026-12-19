@@ -7,6 +7,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
 
 ## Unreleased
 
+- Dashboard: humid rooms (≥ 60 % RH) get a hint whether airing helps right now – only when the
+  outside air holds clearly less water than the room air.
 - Heating profile: after a save, a card shows what the change would have done last week – heating
   time and mean temperature (and comfort times kept, if set) of the old and the new version,
   simulated by the room model with the same weather.

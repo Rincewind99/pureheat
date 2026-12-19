@@ -717,4 +717,6 @@
     <string name="profile_change_less">Ongeveer %1$d%% minder verwarmingstijd</string>
     <string name="profile_change_more">Ongeveer %1$d%% meer verwarmingstijd</string>
     <string name="profile_change_same">Ongeveer dezelfde verwarmingstijd</string>
+    <string name="airing_helps">Vochtig: luchten helpt nu – de buitenlucht is droger.</string>
+    <string name="airing_not_now">Vochtig: luchten helpt nu nauwelijks – de buitenlucht is ongeveer even vochtig.</string>
 </resources>

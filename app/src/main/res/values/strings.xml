@@ -745,4 +745,6 @@
     <string name="profile_change_less">About %1$d%% less heating time</string>
     <string name="profile_change_more">About %1$d%% more heating time</string>
     <string name="profile_change_same">About the same heating time</string>
+    <string name="airing_helps">Humid: airing helps now – the outside air is drier.</string>
+    <string name="airing_not_now">Humid: airing hardly helps now – the outside air is about as moist.</string>
 </resources>

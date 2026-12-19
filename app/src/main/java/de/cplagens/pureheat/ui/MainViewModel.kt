@@ -56,6 +56,8 @@ data class RoomHistory(
     val windows: List<WindowEvent> = emptyList(),
     /** Only for rooms described as bathroom or with shower/bathtub. */
     val bathing: List<BathingEvent> = emptyList(),
+    /** False when the room description says the room has no windows. */
+    val hasWindows: Boolean = true,
 )
 
 sealed interface UiState {
@@ -130,7 +132,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             s, outsideHumidity, WindowDetector.expectedCooling((_ui.value as? UiState.Dashboard)?.insights?.get(id)?.model?.windowK, weather),
                         )
                         val bathing = if (props?.hasBathing == true) BathingDetector.detect(s) else emptyList()
-                        RoomHistory(s, HistoryAnalysis.stalledHeating(s), windows, bathing)
+                        RoomHistory(s, HistoryAnalysis.stalledHeating(s), windows, bathing, hasWindows = props?.hasWindows != false)
                     }
                 _ui.update { (it as? UiState.Dashboard)?.copy(history = history) ?: it }
                 // The model uses up to 60 days of data and changes slowly: refit at most every 30 min.

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.cplagens.pureheat.R
+import de.cplagens.pureheat.data.history.AiringAdvice
 import de.cplagens.pureheat.data.model.RoomInsight
 import de.cplagens.pureheat.hmip.ControlMode
 import de.cplagens.pureheat.hmip.Fault
@@ -129,11 +130,14 @@ fun DashboardScreen(
         // The device name only helps to tell actuators apart; with a single one "Channel 4" is enough.
         val showDevice = (rooms.flatMap { it.circuits } + unassigned).map { it.deviceId }.distinct().size > 1
 
+        val outsideVapour = state.state?.let { AiringAdvice.outsideVapour(it.outsideVapour, it.outsideTemperature, it.outsideHumidity) }
+
         items(rooms, key = { it.id }) { room ->
             RoomCard(
                 room,
                 showDevice,
                 state.history[room.id],
+                outsideVapour,
                 state.insights[room.id],
                 state.lastUpdated ?: System.currentTimeMillis(),
                 onOpenProfile = { onOpenProfile(room.id) }
@@ -163,6 +167,8 @@ private fun RoomCard(
     room: Room,
     showDevice: Boolean,
     history: RoomHistory?,
+    /** Outside water vapour in g/m³, for the airing hint of humid rooms. */
+    outsideVapour: Double?,
     insight: RoomInsight?,
     now: Long,
     /** Null when the source can neither read profiles nor set the mode. */
@@ -204,6 +210,14 @@ private fun RoomCard(
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            // Humid room: does airing dry it now? Not for rooms described without windows.
+            if (history?.hasWindows != false) {
+                when (AiringAdvice.advise(room.actualTemperature, room.humidity, outsideVapour)) {
+                    AiringAdvice.Advice.HELPS -> R.string.airing_helps
+                    AiringAdvice.Advice.NOT_NOW -> R.string.airing_not_now
+                    null -> null
+                }?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = muted) }
+            }
             if (room.controlMode == ControlMode.MANUAL) {
                 Text(
                     stringResource(R.string.manual_badge, room.setPointTemperature ?: ManualMode.DEFAULT),

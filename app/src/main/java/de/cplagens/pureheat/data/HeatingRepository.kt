@@ -29,6 +29,7 @@ import de.cplagens.pureheat.data.model.RoomModelFitter
 import de.cplagens.pureheat.data.model.toEntity
 import de.cplagens.pureheat.data.model.toModel
 import de.cplagens.pureheat.data.history.PredictionEntity
+import de.cplagens.pureheat.data.history.AiringAdvice
 import de.cplagens.pureheat.data.history.WindowDetector
 import de.cplagens.pureheat.data.probe.HeatUpPrediction
 import de.cplagens.pureheat.data.probe.ModelSource
@@ -539,9 +540,7 @@ class HeatingRepository(
                 .map { CircuitSample(it.deviceId, it.channelIndex, now, it.valvePosition, it.valveState) },
         )
         val outsideTemp = state.outsideTemperature
-        val outsideRh = state.outsideHumidity
-        val vapour = state.outsideVapour
-            ?: if (outsideTemp != null && outsideRh != null) WindowDetector.absoluteHumidity(outsideTemp, outsideRh) else null
+        val vapour = AiringAdvice.outsideVapour(state.outsideVapour, outsideTemp, state.outsideHumidity)
         if (!backfill || outsideTemp != null || vapour != null) dao.insertWeather(WeatherSample(now, outsideTemp, vapour))
         return rooms.size
     }

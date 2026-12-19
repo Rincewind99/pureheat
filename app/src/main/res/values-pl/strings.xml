@@ -723,4 +723,6 @@
     <string name="profile_change_less">Ok. %1$d%% krótsze grzanie</string>
     <string name="profile_change_more">Ok. %1$d%% dłuższe grzanie</string>
     <string name="profile_change_same">Czas grzania prawie bez zmian</string>
+    <string name="airing_helps">Wilgotno: wietrzenie teraz pomaga – powietrze na zewnątrz jest suchsze.</string>
+    <string name="airing_not_now">Wilgotno: wietrzenie teraz niewiele da – powietrze na zewnątrz jest prawie tak samo wilgotne.</string>
 </resources>
