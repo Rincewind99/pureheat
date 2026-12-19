@@ -57,17 +57,10 @@ object ComfortReview {
     ): ComfortSuggestion? {
         if (current.isEmpty() || comfort.values.none { d -> d.windows.any { it.end > it.start } }) return null
         val start = now - WEEK_MS
-        val outside = Outside(weather.filter { it.outsideTemperature != null && it.timestamp in (start - NEAREST_MS)..now })
+        val outside = Outside.of(weather, start, now)
         val plan = ComfortPlanner.planWeek(comfort, params) { day, minute -> outside.at(lastWeekTime(day, minute, start, zone)) }
         val suggested = current + plan.mapValues { it.value.profileDay }
-        val startTemperature = roomSamples
-            .filter { it.actualTemperature != null }
-            .minByOrNull { abs(it.timestamp - start) }
-            ?.takeIf { abs(it.timestamp - start) <= NEAREST_MS }
-            ?.actualTemperature
-            // Without a measurement the room starts at the current profile's setpoint.
-            ?: ProbeRun.setPointAt(current, start, zone)
-            ?: 20.0
+        val startTemperature = startTemperature(roomSamples, current, start, zone)
         val comparison = ComfortEvaluation.compare(current, suggested, comfort, params, startTemperature, start, now, outside::at, zone)
         return ComfortSuggestion(
             plan = plan,
@@ -80,6 +73,16 @@ object ComfortReview {
             outsideEstimated = outside.empty,
         )
     }
+
+    /** Measured room temperature at [start]; without a measurement the setpoint of [profile] (else 20 °C). */
+    internal fun startTemperature(roomSamples: List<RoomSample>, profile: Map<Weekday, ProfileDay>, start: Long, zone: ZoneId): Double =
+        roomSamples
+            .filter { it.actualTemperature != null }
+            .minByOrNull { abs(it.timestamp - start) }
+            ?.takeIf { abs(it.timestamp - start) <= NEAREST_MS }
+            ?.actualTemperature
+            ?: ProbeRun.setPointAt(profile, start, zone)
+            ?: 20.0
 
     /** The time in [start, start + 7 days) that falls on [day] at [minute] (local time). */
     fun lastWeekTime(day: Weekday, minute: Int, start: Long, zone: ZoneId): Long {
@@ -94,7 +97,13 @@ object ComfortReview {
     }
 
     /** Nearest measured outdoor temperature (binary search), else the week's mean, else [FALLBACK_OUTSIDE]. */
-    private class Outside(samples: List<WeatherSample>) {
+    internal class Outside(samples: List<WeatherSample>) {
+        companion object {
+            /** The recorded outdoor temperatures in [start, end] (plus [NEAREST_MS] before). */
+            fun of(weather: List<WeatherSample>, start: Long, end: Long) =
+                Outside(weather.filter { it.outsideTemperature != null && it.timestamp in (start - NEAREST_MS)..end })
+        }
+
         private val times = samples.map { it.timestamp }.toLongArray()
         private val values = samples.map { it.outsideTemperature!! }.toDoubleArray()
         private val mean = values.average().takeUnless { it.isNaN() } ?: FALLBACK_OUTSIDE

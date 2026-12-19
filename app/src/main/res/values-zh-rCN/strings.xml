@@ -709,4 +709,9 @@
     <string name="help_valve_hours_title">供暖时间（阀门小时）</string>
     <string name="help_valve_hours_text">概览显示过去 7 天阀门打开的时长，按所有供暖回路累加：一个回路全开一小时即为一个阀门小时。为了与前一周比较，每周都会除以该周的采暖度日数（室外低于 15 °C 的程度和时长），这样较冷的一周不会显得更差。当两周的记录几乎完整且天气足够冷时，才会显示比较。阀门小时衡量的是供暖时间，而不是能耗。</string>
     <string name="window_heating_meanwhile">" · 期间供暖 %d 分钟"</string>
+    <string name="profile_change_title">上次保存的效果</string>
+    <string name="profile_change_intro">由房间模型模拟：上次保存前的版本与当前版本，均使用上周的室外温度。这是估算，不是测量值。</string>
+    <string name="profile_change_less">供暖时间约减少%1$d%%</string>
+    <string name="profile_change_more">供暖时间约增加%1$d%%</string>
+    <string name="profile_change_same">供暖时间大致相同</string>
 </resources>

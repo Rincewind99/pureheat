@@ -715,4 +715,9 @@
     <string name="help_valve_hours_title">Tiempo de calefacción (horas de válvula)</string>
     <string name="help_valve_hours_text">La vista general muestra cuánto tiempo estuvieron abiertas las válvulas en los últimos 7 días, sumado en todos los circuitos: un circuito totalmente abierto durante una hora es una hora de válvula. Para comparar con la semana anterior, cada semana se divide entre sus grados-día de calefacción (cuánto y cuánto tiempo estuvo por debajo de 15 °C fuera), para que una semana más fría no parezca peor. La comparación aparece cuando ambas semanas están registradas casi sin huecos y ha hecho suficiente frío. Las horas de válvula miden tiempo de calefacción, no energía.</string>
     <string name="window_heating_meanwhile">" · calefacción activa %d min mientras tanto"</string>
+    <string name="profile_change_title">Efecto del último guardado</string>
+    <string name="profile_change_intro">Simulado por el modelo de la habitación: la versión anterior a tu último guardado y la actual, ambas con la temperatura exterior de la semana pasada. Una estimación, no una medición.</string>
+    <string name="profile_change_less">Aprox. %1$d%% menos tiempo de calefacción</string>
+    <string name="profile_change_more">Aprox. %1$d%% más tiempo de calefacción</string>
+    <string name="profile_change_same">Tiempo de calefacción casi igual</string>
 </resources>

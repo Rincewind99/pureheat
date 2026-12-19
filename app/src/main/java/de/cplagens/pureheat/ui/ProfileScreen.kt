@@ -69,7 +69,10 @@ import de.cplagens.pureheat.hmip.ProfileEditing
 import de.cplagens.pureheat.hmip.ProfileRef
 import de.cplagens.pureheat.hmip.Room
 import de.cplagens.pureheat.hmip.Weekday
+import de.cplagens.pureheat.data.comfort.ComfortReview
+import de.cplagens.pureheat.data.savings.ProfileChangeResult
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Week overview and editor for the heating profiles of one room. Nothing is written to the
@@ -237,6 +240,10 @@ fun ProfileScreen(
                 )
             }
 
+            if (!state.dirty) {
+                state.change?.let { change -> item { ProfileChangeCard(change) } }
+            }
+
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (state.dirty) {
@@ -329,6 +336,43 @@ fun ProfileScreen(
 }
 
 /** New profile name; the dialog itself is the confirmation for the cloud write. */
+/** Step 7: the version before the last save vs. the current one, both simulated over last week's weather. */
+@Composable
+private fun ProfileChangeCard(change: ProfileChangeResult) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.profile_change_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.profile_change_intro), style = MaterialTheme.typography.bodySmall, color = muted)
+            val b = change.before
+            val a = change.after
+            Text(stringResource(R.string.comfort_compare_valve, b.valveHours, a.valveHours))
+            change.valveChange?.let {
+                val pct = (abs(it) * 100).roundToInt()
+                Text(
+                    when {
+                        pct < SAME_PERCENT -> stringResource(R.string.profile_change_same)
+                        it < 0 -> stringResource(R.string.profile_change_less, pct)
+                        else -> stringResource(R.string.profile_change_more, pct)
+                    },
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Text(stringResource(R.string.comfort_compare_mean, b.meanTemperature, a.meanTemperature))
+            if (change.hasComfort) {
+                Text(stringResource(R.string.comfort_compare_kept, (b.comfortKept * 100).roundToInt(), (a.comfortKept * 100).roundToInt()))
+            }
+            if (change.outsideEstimated) {
+                Text(
+                    stringResource(R.string.comfort_compare_outside_estimated, ComfortReview.FALLBACK_OUTSIDE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun RenameDialog(current: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(current) }

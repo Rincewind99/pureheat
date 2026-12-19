@@ -13,6 +13,14 @@ import de.cplagens.pureheat.data.history.HistoryAnalysis
 import de.cplagens.pureheat.data.profile.ProfileDescriber
 import de.cplagens.pureheat.data.profile.ProfileFromText
 import de.cplagens.pureheat.data.room.ExtractionSource
+import de.cplagens.pureheat.data.comfort.ComfortReview
+import de.cplagens.pureheat.data.savings.ProfileChange
+import de.cplagens.pureheat.data.savings.ProfileChangeResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.time.ZoneId
 import de.cplagens.pureheat.hmip.HeatingProfile
 import de.cplagens.pureheat.hmip.ProfileDay
 import de.cplagens.pureheat.hmip.ProfileEditing
@@ -40,6 +48,8 @@ data class ProfileUiState(
     val hasBackup: Boolean = false,
     /** A text description is being turned into a suggestion. */
     val suggesting: Boolean = false,
+    /** Step 7: the version before the last save vs. the current one, simulated over the last week. */
+    val change: ProfileChangeResult? = null,
 ) {
     val dirty: Boolean get() = original != null && edited != null && original.days != edited.days
     val changes: List<UiText>
@@ -63,7 +73,7 @@ class ProfileViewModel(app: Application, private val roomId: String) : AndroidVi
     fun select(ref: ProfileRef) {
         if (_ui.value.selected == ref && _ui.value.original != null) return
         _ui.update {
-            it.copy(selected = ref, original = null, edited = null, loading = true, error = null, message = null)
+            it.copy(selected = ref, original = null, edited = null, loading = true, error = null, message = null, change = null)
         }
         viewModelScope.launch {
             try {
@@ -77,6 +87,7 @@ class ProfileViewModel(app: Application, private val roomId: String) : AndroidVi
                     )
                 }
                 applyPending()
+                refreshChange(ref, profile)
             } catch (e: Exception) {
                 _ui.update { it.copy(loading = false, error = e.toUiText()) }
             }
@@ -151,6 +162,7 @@ class ProfileViewModel(app: Application, private val roomId: String) : AndroidVi
                     )
                 }
                 onSaved()
+                refreshChange(ref, saved)
             } catch (e: Exception) {
                 _ui.update { it.copy(saving = false, error = e.toUiText()) }
             }
@@ -257,10 +269,39 @@ class ProfileViewModel(app: Application, private val roomId: String) : AndroidVi
                     it.copy(original = restored, edited = restored, saving = false, message = UiText.Res(R.string.profile_restored))
                 }
                 onDone()
+                refreshChange(ref, restored)
             } catch (e: Exception) {
                 _ui.update { it.copy(saving = false, error = e.toUiText()) }
             }
         }
+    }
+
+    /**
+     * Simulates the backup (version before the last save) and [current] over the last week with the
+     * room model. Local data only; silently empty without backup, model or difference.
+     */
+    private suspend fun refreshChange(ref: ProfileRef, current: HeatingProfile) {
+        val result = try {
+            val before = repository.backupProfile(roomId, ref.index)?.days
+            val now = System.currentTimeMillis()
+            val params = before?.let { repository.roomInsights(now)[roomId]?.active?.params }
+            if (before == null || params == null) {
+                null
+            } else {
+                val since = now - ComfortReview.WEEK_MS - ComfortReview.NEAREST_MS
+                val weather = repository.weatherHistorySince(since).first()
+                val samples = repository.roomSamples(roomId).filter { it.timestamp >= since }
+                val comfort = repository.comfort(roomId)
+                withContext(Dispatchers.Default) {
+                    ProfileChange.lastWeek(before, current.days, comfort, params, weather, samples, now, ZoneId.systemDefault())
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        _ui.update { if (it.selected == ref) it.copy(change = result) else it }
     }
 
     private fun edit(change: (HeatingProfile) -> HeatingProfile) =

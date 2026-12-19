@@ -712,4 +712,9 @@
     <string name="help_valve_hours_title">Verwarmingstijd (klepuren)</string>
     <string name="help_valve_hours_text">Het overzicht toont hoe lang de kleppen de afgelopen 7 dagen open waren, opgeteld over alle verwarmingskringen: één kring een uur volledig open is één klepuur. Om met de week ervoor te vergelijken wordt elke week gedeeld door zijn graaddagen (hoe ver en hoe lang het buiten onder 15 °C was), zodat een koudere week er niet slechter uitziet. De vergelijking verschijnt zodra beide weken bijna zonder gaten zijn opgenomen en het koud genoeg was. Klepuren meten verwarmingstijd, geen energie.</string>
     <string name="window_heating_meanwhile">" · verwarming liep %d min intussen"</string>
+    <string name="profile_change_title">Effect van de laatste wijziging</string>
+    <string name="profile_change_intro">Gesimuleerd met het ruimtemodel: de versie vóór je laatste opslag en de huidige, beide met de buitentemperatuur van vorige week. Een schatting, geen meting.</string>
+    <string name="profile_change_less">Ongeveer %1$d%% minder verwarmingstijd</string>
+    <string name="profile_change_more">Ongeveer %1$d%% meer verwarmingstijd</string>
+    <string name="profile_change_same">Ongeveer dezelfde verwarmingstijd</string>
 </resources>

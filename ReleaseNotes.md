@@ -7,6 +7,9 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
 
 ## Unreleased
 
+- Heating profile: after a save, a card shows what the change would have done last week – heating
+  time and mean temperature (and comfort times kept, if set) of the old and the new version,
+  simulated by the room model with the same weather.
 - Overview: heating time of the last 7 days in valve hours (valve opening × time over all circuits)
   and, once both weeks are recorded and it was cold enough, the weather-adjusted change against the
   week before. Explained in the help.

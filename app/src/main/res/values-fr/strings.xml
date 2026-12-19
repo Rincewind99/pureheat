@@ -715,4 +715,9 @@
     <string name="help_valve_hours_title">Temps de chauffe (heures-vanne)</string>
     <string name="help_valve_hours_text">L\'aperçu indique combien de temps les vannes ont été ouvertes ces 7 derniers jours, additionné sur tous les circuits : un circuit entièrement ouvert pendant une heure correspond à une heure-vanne. Pour comparer avec la semaine précédente, chaque semaine est divisée par ses degrés-jours de chauffe (à quel point et combien de temps il faisait moins de 15 °C dehors), pour qu\'une semaine plus froide ne paraisse pas moins bonne. La comparaison apparaît dès que les deux semaines sont enregistrées presque sans lacune et qu\'il a fait assez froid. Les heures-vanne mesurent le temps de chauffe, pas l\'énergie.</string>
     <string name="window_heating_meanwhile">" · chauffage actif %d min pendant ce temps"</string>
+    <string name="profile_change_title">Effet du dernier enregistrement</string>
+    <string name="profile_change_intro">Simulé par le modèle de la pièce : la version avant ton dernier enregistrement et la version actuelle, toutes deux avec la température extérieure de la semaine dernière. Une estimation, pas une mesure.</string>
+    <string name="profile_change_less">Environ %1$d%% de temps de chauffe en moins</string>
+    <string name="profile_change_more">Environ %1$d%% de temps de chauffe en plus</string>
+    <string name="profile_change_same">Temps de chauffe à peu près identique</string>
 </resources>

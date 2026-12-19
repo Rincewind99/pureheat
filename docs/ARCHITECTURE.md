@@ -66,6 +66,7 @@ Paths relative to `app/src/main/java/de/cplagens/pureheat/`.
 | `comfort/ComfortRows.kt` / `ComfortEditing.kt` | Pure: comfort settings ↔ DB rows; editor helpers (profile-day conversion, draft from profile, presets, copy day) |
 | `comfort/ComfortPlanner.kt` | Pure step 6: comfort windows ("warm by" / "may cool from") → heating periods: lead from heat-up after the setback (bisection), end before the window by the screed's hold time for 0.5 K, 15 min grid, merge, max. 6 periods |
 | `comfort/ComfortEvaluation.kt` | Pure: simulates current and suggested profile with `RoomSimulator` over past weather; comfort kept, valve hours, mean temperature |
+| `savings/ValveHours.kt` / `ProfileChange.kt` | Pure: recorded valve hours per week, weather-adjusted week comparison; the profile before the last save (local backup) vs. the current one, both simulated over last week's weather |
 | `model/RoomSimulator.kt` | Pure forward simulation of a room (thermostat behaviour, dead time, forecast) |
 | `probe/ProbeRun.kt` | Pure probe run: prediction of heat-up times from the active profile, evaluation against the measurement, hit rate |
 | `model/RoomInsight.kt` | Model + eco/comfort + outdoor temperature per room, with ready-made predictions |

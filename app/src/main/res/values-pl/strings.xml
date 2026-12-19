@@ -718,4 +718,9 @@
     <string name="help_valve_hours_title">Czas grzania (zaworogodziny)</string>
     <string name="help_valve_hours_text">Przegląd pokazuje, jak długo zawory były otwarte w ostatnich 7 dniach, zsumowane po wszystkich obiegach: jeden obieg w pełni otwarty przez godzinę to jedna zaworogodzina. Aby porównać z poprzednim tygodniem, każdy tydzień dzieli się przez jego stopniodni grzewcze (jak bardzo i jak długo na zewnątrz było poniżej 15 °C), aby chłodniejszy tydzień nie wyglądał gorzej. Porównanie pojawia się, gdy oba tygodnie są zapisane prawie bez luk i było wystarczająco zimno. Zaworogodziny mierzą czas grzania, nie energię.</string>
     <string name="window_heating_meanwhile">" · ogrzewanie działało %d min w tym czasie"</string>
+    <string name="profile_change_title">Efekt ostatniej zmiany</string>
+    <string name="profile_change_intro">Symulacja modelu pomieszczenia: wersja sprzed ostatniego zapisu i obecna, obie z temperaturą zewnętrzną z ostatniego tygodnia. Szacunek, nie pomiar.</string>
+    <string name="profile_change_less">Ok. %1$d%% krótsze grzanie</string>
+    <string name="profile_change_more">Ok. %1$d%% dłuższe grzanie</string>
+    <string name="profile_change_same">Czas grzania prawie bez zmian</string>
 </resources>

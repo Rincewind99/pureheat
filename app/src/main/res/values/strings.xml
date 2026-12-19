@@ -740,4 +740,9 @@
     <string name="help_valve_hours_title">Heating time (valve hours)</string>
     <string name="help_valve_hours_text">The overview shows how long the valves were open in the last 7 days, added up over all heating circuits: one circuit fully open for one hour is one valve hour. To compare with the week before, both weeks are divided by their heating degree days (how far and how long it was below 15 °C outside), so a colder week does not look worse. The comparison appears once both weeks are recorded almost completely and it was cold enough. Valve hours measure heating time, not energy.</string>
     <string name="window_heating_meanwhile">" · heating ran %d min meanwhile"</string>
+    <string name="profile_change_title">Effect of the last save</string>
+    <string name="profile_change_intro">Simulated by the room model: the version before your last save and the current one, both with last week\'s outdoor temperature. An estimate, not a measurement.</string>
+    <string name="profile_change_less">About %1$d%% less heating time</string>
+    <string name="profile_change_more">About %1$d%% more heating time</string>
+    <string name="profile_change_same">About the same heating time</string>
 </resources>

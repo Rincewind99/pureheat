@@ -715,4 +715,9 @@
     <string name="help_valve_hours_title">Tempo di riscaldamento (ore-valvola)</string>
     <string name="help_valve_hours_text">La panoramica mostra per quanto tempo le valvole sono rimaste aperte negli ultimi 7 giorni, sommato su tutti i circuiti: un circuito completamente aperto per un\'ora è un\'ora-valvola. Per il confronto con la settimana precedente, ogni settimana viene divisa per i suoi gradi-giorno di riscaldamento (quanto e per quanto tempo fuori c\'erano meno di 15 °C), così una settimana più fredda non sembra peggiore. Il confronto compare quando entrambe le settimane sono registrate quasi senza lacune e ha fatto abbastanza freddo. Le ore-valvola misurano il tempo di riscaldamento, non l\'energia.</string>
     <string name="window_heating_meanwhile">" · riscaldamento attivo %d min nel frattempo"</string>
+    <string name="profile_change_title">Effetto dell\'ultimo salvataggio</string>
+    <string name="profile_change_intro">Simulato dal modello della stanza: la versione prima del tuo ultimo salvataggio e quella attuale, entrambe con la temperatura esterna della settimana scorsa. Una stima, non una misura.</string>
+    <string name="profile_change_less">Circa %1$d%% di tempo di riscaldamento in meno</string>
+    <string name="profile_change_more">Circa %1$d%% di tempo di riscaldamento in più</string>
+    <string name="profile_change_same">Tempo di riscaldamento quasi uguale</string>
 </resources>

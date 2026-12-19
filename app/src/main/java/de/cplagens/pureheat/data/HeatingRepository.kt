@@ -475,6 +475,18 @@ class HeatingRepository(
 
     fun hasBackup(groupId: String, index: String): Boolean = backupFile(groupId, index).exists()
 
+    /** The version from before the last save (local file only, no cloud call), or null. */
+    suspend fun backupProfile(groupId: String, index: String): HeatingProfile? {
+        val login = logins.load() ?: return null
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val file = backupFile(groupId, index)
+                if (!file.exists()) return@runCatching null
+                source(login).parseBackup(Json.parseToJsonElement(file.readText()).jsonObject, groupId, index)
+            }.getOrNull()
+        }
+    }
+
     /** Restores the version from before the last save (and backs up the current one, so this toggles). */
     suspend fun restoreBackup(groupId: String, index: String, profileId: String): HeatingProfile {
         val raw = withContext(Dispatchers.IO) {

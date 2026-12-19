@@ -728,4 +728,9 @@
     <string name="help_valve_hours_title">Heizzeit (Ventilstunden)</string>
     <string name="help_valve_hours_text">Die Übersicht zeigt, wie lange die Ventile in den letzten 7 Tagen offen waren, zusammengezählt über alle Heizkreise: ein Kreis eine Stunde voll offen ist eine Ventilstunde. Zum Vergleich mit der Woche davor werden beide Wochen durch ihre Heizgradtage geteilt (wie weit und wie lange es draußen unter 15 °C war), damit eine kältere Woche nicht schlechter aussieht. Der Vergleich erscheint, sobald beide Wochen fast lückenlos aufgezeichnet sind und es kalt genug war. Ventilstunden messen Heizzeit, keine Energie.</string>
     <string name="window_heating_meanwhile">" · Heizung lief %d min dabei"</string>
+    <string name="profile_change_title">Wirkung der letzten Änderung</string>
+    <string name="profile_change_intro">Vom Raummodell simuliert: die Version vor deinem letzten Speichern und die aktuelle, beide mit der Außentemperatur der letzten Woche. Eine Schätzung, keine Messung.</string>
+    <string name="profile_change_less">Etwa %1$d%% weniger Heizzeit</string>
+    <string name="profile_change_more">Etwa %1$d%% mehr Heizzeit</string>
+    <string name="profile_change_same">Etwa gleiche Heizzeit</string>
 </resources>

@@ -312,4 +312,4 @@ private fun ValveHoursLine(cmp: ValveHours.Comparison) {
 /** A day of recordings before the line shows up. */
 private const val MIN_LINE_COVERAGE = 1.0 / 7
 /** Changes below this count as "about the same" (noise of the model-free comparison). */
-private const val SAME_PERCENT = 3
+internal const val SAME_PERCENT = 3
