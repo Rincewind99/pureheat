@@ -7,6 +7,8 @@ Newest version on top. The version is the git tag of the release (`vX.Y.Z`, see 
 
 ## Unreleased
 
+## 2.1.0 – Airing hint, valve hours and better window detection (December 2026)
+
 - Dashboard: humid rooms (≥ 60 % RH) get a hint whether airing helps right now – only when the
   outside air holds clearly less water than the room air.
 - Heating profile: after a save, a card shows what the change would have done last week – heating

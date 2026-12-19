@@ -11,13 +11,15 @@
 <p align="center">
   <b>Sieh, was deine Fußbodenheizung wirklich tut.</b><br>
   Android-App für Homematic IP Fußbodenheizungen – zeigt, was die offizielle App nicht zeigt,
-  und lernt, wie sich jeder Raum verhält.
+  und lernt, wie sich jeder Raum verhält.<br>
+  Verbindet sich über die <b>Homematic IP Cloud</b> <i>oder</i> dein eigenes <b>Home Assistant</b> – du hast die Wahl.
 </p>
 
 <p align="center">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Lizenz-Apache%202.0-blue.svg" alt="Lizenz: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin und Jetpack Compose">
+  <img src="https://img.shields.io/badge/Verbindung-HmIP%20Cloud%20%7C%20Home%20Assistant-18BCF2?logo=homeassistant&logoColor=white" alt="Verbindung über Homematic IP Cloud oder Home Assistant">
   <img src="https://img.shields.io/badge/Sprachen-12-14B8A6" alt="12 Sprachen">
   <img src="https://img.shields.io/badge/Werbung%20%26%20Tracking-keine-0B3B5B" alt="Ohne Werbung und Tracking">
 </p>
@@ -51,6 +53,16 @@ Die offizielle App zeigt Soll- und Ist-Temperatur – aber nicht, **was im Heizk
 Bei einer Fußbodenheizung mit trägem Estrich ist genau das entscheidend: Welcher Kreis heizt gerade?
 Wie weit ist das Ventil offen? Wie lange braucht das Bad morgens, bis es warm ist? PureHeat
 beantwortet diese Fragen aus den Daten, die dein System ohnehin liefert.
+
+## Zwei Wege zur Verbindung
+
+Du wählst auf dem Einrichtungsbildschirm:
+
+- **Homematic IP Cloud** – der Access Point **HmIP-HAP** mit seiner üblichen Cloud-Anbindung.
+  Koppeln: SGTIN eingeben, Knopf am Access Point drücken.
+- **Home Assistant** – dein eigener Server mit der Integration **Homematic(IP) Local** (z. B. eine
+  CCU/OpenCCU). Lokal, nur https, ohne Homematic-Cloud; Suche im Netzwerk, Zuordnungsvorschlag für
+  Heizkreise/Räume, Live-Updates und der Verlauf, den sein Recorder schon hat (bis 30 Tage).
 
 ## Funktionen
 
@@ -90,12 +102,6 @@ beantwortet diese Fragen aus den Daten, die dein System ohnehin liefert.
 - **Handbetrieb**: eine feste Temperatur, bis du zurück zum Profil schaltest.
 - Vor jedem Speichern eine **Änderungsliste** und Bestätigung, vorher eine **Sicherung**, danach
   eine **Prüfung**, ob die Cloud alles richtig übernommen hat.
-
-### 🏠 Cloud oder Home Assistant
-- Verbindung über die **Homematic IP Cloud** (Access Point HmIP-HAP) oder dein eigenes **Home
-  Assistant** mit der Integration Homematic(IP) Local (z. B. CCU/OpenCCU) – lokal, nur https.
-- Mit Home Assistant: Suche im Netzwerk, Zuordnungsvorschlag für Heizkreise/Räume, Live-Updates und
-  der Verlauf, den sein Recorder schon hat (bis 30 Tage).
 
 ### 🌍 Und außerdem
 - 12 Sprachen (Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch,
@@ -144,9 +150,9 @@ automatisch gelöscht. Export und Import passieren nur, wenn du sie auslöst.
 
 ## Voraussetzungen
 
-- Homematic IP mit Access Point **HmIP-HAP** und Cloud-Anbindung **oder** Home Assistant mit der
-  Integration Homematic(IP) Local (CCU/OpenCCU),
-  per https erreichbar
+- **Eine** der beiden Verbindungen (siehe [Zwei Wege zur Verbindung](#zwei-wege-zur-verbindung)):
+  - Homematic IP Cloud: Access Point **HmIP-HAP** mit Cloud-Anbindung, oder
+  - Home Assistant mit der Integration Homematic(IP) Local (CCU/OpenCCU), per https erreichbar
 - Fußbodenheizungs-Aktor (z. B. HmIP-FAL) mit Wandthermostaten
 - Android 8.0 oder neuer; für die KI-Funktionen ein Gerät mit Gemini Nano (sonst Stichwort-Erkennung)
 
@@ -154,13 +160,12 @@ automatisch gelöscht. Export und Import passieren nur, wenn du sie auslöst.
 
 1. App aus [Google Play](https://play.google.com/store/apps/details?id=de.cplagens.pureheat)
    installieren (ab Version 1.0.0) oder selbst bauen: `./gradlew installDebug`
-2. In der App die SGTIN des Access Points eingeben (steht auf dem Aufkleber unter dem Gerät).
-3. Wenn die App dazu auffordert, den blauen Knopf am Access Point drücken.
-
-Stattdessen mit Home Assistant: auf dem Einrichtungsbildschirm „Home Assistant“ wählen, die
-https-Adresse eingeben (oder „Im Netzwerk suchen“) und ein langlebiges Zugriffstoken, bei einem
-selbstsignierten Zertifikat den Fingerabdruck bestätigen, dann die vorgeschlagene Zuordnung prüfen.
-„Cloud oder Home Assistant? ›“ erklärt beides.
+2. Auf dem Einrichtungsbildschirm die Verbindung wählen („Cloud oder Home Assistant? ›“ erklärt beide):
+   - **Homematic IP Cloud:** die SGTIN des Access Points eingeben (steht auf dem Aufkleber unter dem
+     Gerät); wenn die App dazu auffordert, den blauen Knopf am Access Point drücken.
+   - **Home Assistant:** die https-Adresse eingeben (oder „Im Netzwerk suchen“) und ein langlebiges
+     Zugriffstoken, bei einem selbstsignierten Zertifikat den Fingerabdruck bestätigen, dann die
+     vorgeschlagene Zuordnung prüfen.
 
 Fertig – ab jetzt zeichnet PureHeat im Hintergrund auf und das Raummodell lernt mit jedem Tag dazu.
 

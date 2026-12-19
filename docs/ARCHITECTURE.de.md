@@ -56,16 +56,18 @@ Pfade relativ zu `app/src/main/java/de/cplagens/pureheat/`.
 | `PollingPolicy.kt` | Reine Logik: nächster Abruf in 15 min (Ventil/Sollwert ändert sich), 30 min (stabil) oder 60 min (nachts) |
 | `history/HistoryDatabase.kt` | Room-DB `history.db` (Version 10): `room_sample`, `circuit_sample`, `weather_sample`, `forecast_sample`, `prediction`, `room_model`, `comfort_day`, `comfort_window`, `solar_sample` |
 | `history/HistoryAnalysis.kt` | Reine Analyse: Warnung „Ventil offen, aber keine Wärme“, Aufheizrate, Phasen „Ventil offen/zu“ (mit Totzeit-Tiefpunkt und Ende des freien Aufheizens) |
+| `history/AiringAdvice.kt` | Rein: hilft Lüften einem feuchten Raum gerade (Wasserdampf innen vs. außen in g/m³); Hinweis auf dem Dashboard |
 | `history/BathingDetection.kt` | Reine Heuristik: Duschen/Baden aus schnellem Luftfeuchte-Anstieg; Ausklammern fürs Modell |
 | `diagnosis/SelfCheck.kt` | Reiner Selbsttest über `HeatingState` (inkl. `DeviceDiagnostics`/`HomeDiagnostics`) + 14 Tage Verlauf: Funk, Geräte, Heizkreise, Aufzeichnung, Einstellungen, Modell |
 | `RoomOrder.kt` | Reine Logik: Reihenfolge der Raumkarten (Thermostate hinter ihrem Raum, gespeicherte Reihenfolge) |
-| `history/WindowDetection.kt` | Reine Heuristik: Fenster offen aus Temperatursturz/-anstieg (+ Luftfeuchte) bei geschlossenem Ventil; Ausklammern dieser Zeiten fürs Modell |
+| `history/WindowDetection.kt` | Reine Heuristik: Fenster offen aus Temperatursturz/-anstieg (+ Luftfeuchte) bei geschlossenem Ventil (auch in mehreren kleinen Stufen), ein deutlicher schneller Abfall unter das Minimum der letzten Stunde bei offenem Ventil oder – sobald k bekannt ist – Abkühlung ≥ 3× schneller als vom Raummodell erwartet (`RoomInsight` fittet zweimal); Ausklammern dieser Zeiten fürs Modell |
 | `model/RoomModel.kt` | Reines Wärmemodell je Raum (k, P, Totzeit), Anpassung aus Phasen, Vorhersage Aufheiz-/Abkühlzeit; `SetPointLevels` (Spar-/Komforttemperatur aus Sollwerten) |
 | `model/GreyBoxModel.kt` | Reines Grey-Box-Modell über alle Stundendaten (`ΔT = −k(T − Tₐ) + P·Ventil(t − Verzug) + g`), Ridge-Fit mit Prior, „gemessen“/„geschätzt“ je Parameter |
 | `model/GreyBoxTraining.kt` | Rein: erstes Modell nach 7 Tagen, wöchentlicher Kandidat ohne die letzte Woche angepasst; übernommen nur, wenn sein Hold-out-Fehler nicht schlechter ist als der des aktiven Modells |
 | `comfort/ComfortRows.kt` / `ComfortEditing.kt` | Rein: Komforteinstellungen ↔ DB-Zeilen; Editor-Helfer (Umrechnung Profiltag, Entwurf aus dem Profil, Vorlagen, Tag kopieren) |
 | `comfort/ComfortPlanner.kt` | Rein, Schritt 6: Komfortfenster („warm ab“ / „darf abkühlen ab“) → Heizperioden: Vorlauf aus dem Aufheizen nach der Absenkung (Bisektion), Ende vor dem Fenster um die Haltezeit des Estrichs für 0,5 K, 15-min-Raster, zusammenführen, max. 6 Perioden |
 | `comfort/ComfortEvaluation.kt` | Rein: simuliert aktuelles und vorgeschlagenes Profil mit `RoomSimulator` über vergangenes Wetter; Komfort gehalten, Ventilstunden, mittlere Temperatur |
+| `savings/ValveHours.kt` / `ProfileChange.kt` | Rein: aufgezeichnete Ventilstunden pro Woche, wetterbereinigter Wochenvergleich; das Profil vor dem letzten Speichern (lokale Sicherung) gegen das aktuelle, beide über das Wetter der letzten Woche simuliert |
 | `model/RoomSimulator.kt` | Reine Vorwärtssimulation eines Raums (Thermostat-Verhalten, Totzeit, Prognose) |
 | `probe/ProbeRun.kt` | Reiner Probelauf: Vorhersage der Aufheizzeiten aus dem aktiven Profil, Auswertung gegen die Messung, Trefferquote |
 | `model/RoomInsight.kt` | Modell + Spar/Komfort + Außentemperatur je Raum, mit fertigen Vorhersagen |

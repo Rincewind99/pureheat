@@ -1,6 +1,6 @@
-Neu in 2.0.0:
-- Home Assistant als zweite Datenquelle (Homematic(IP) Local, https, Token) – mit Suche im Netz, Zuordnungsvorschlag, Live-Updates und Verlauf aus dem Recorder.
-- Handbetrieb: feste Temperatur bis auf Widerruf, mit Bestätigung.
-- Raummodell lernt die Sonne.
-- Selbsttest und Störungshandbuch unter Info.
-- Komfortzeiten in andere Räume kopieren, mit Wochentagen.
+Neu in 2.1.0:
+- Lüftungshinweis für feuchte Räume: hilft Lüften gerade?
+- Ventilstunden der Woche, wetterbereinigt mit der Vorwoche verglichen.
+- Nach dem Speichern eines Profils: was die Änderung letzte Woche bewirkt hätte.
+- Bessere Fenstererkennung: gekippte Fenster, kleine Schritte, Fenster bei laufender Heizung.
+- Fensterzeile zeigt, wie lange ins offene Fenster geheizt wurde.

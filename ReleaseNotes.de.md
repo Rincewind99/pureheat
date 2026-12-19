@@ -7,6 +7,25 @@ Neueste Version oben. Die Version ist der Git-Tag des Releases (`vX.Y.Z`, siehe 
 
 ## Unveröffentlicht
 
+## 2.1.0 – Lüftungshinweis, Ventilstunden und bessere Fenstererkennung (Dezember 2026)
+
+- Dashboard: feuchte Räume (≥ 60 % rF) bekommen einen Hinweis, ob Lüften gerade hilft – nur wenn die
+  Außenluft deutlich weniger Wasser enthält als die Raumluft.
+- Heizprofil: nach dem Speichern zeigt eine Karte, was die Änderung letzte Woche bewirkt hätte –
+  Heizzeit und mittlere Temperatur (und eingehaltene Komfortzeiten, falls gesetzt) von alter und
+  neuer Version, simuliert vom Raummodell mit demselben Wetter.
+- Übersicht: Heizzeit der letzten 7 Tage in Ventilstunden (Ventilöffnung × Zeit über alle Kreise)
+  und, sobald beide Wochen aufgezeichnet sind und es kalt genug war, die wetterbereinigte Änderung
+  gegenüber der Woche davor. In der Hilfe erklärt.
+- Fenstererkennung: sobald das Raummodell einen Raum kennt, wird auch Abkühlung erkannt, die viel
+  schneller ist als erwartet (z. B. ein gekipptes Fenster an einem milden Tag), nicht nur plötzliche Stürze.
+- Fenstererkennung: eine Öffnung, die der Sensor in mehreren kleinen Schritten meldet (z. B.
+  0,2 + 0,2 K), wird auch erkannt.
+- Fenstererkennung: ein Fenster, das bei laufender Heizung geöffnet wird (oder das Ventil öffnet
+  wegen der kalten Luft), wird auch erkannt, wenn der Raum deutlich und schnell abkühlt.
+- Offene Fenster: lief die Heizung, während das Fenster offen war (≥ 15 min), sagt die Fensterzeile,
+  wie lange – ein Hinweis, dass das Heizprofil ins offene Fenster heizt.
+
 ## 2.0.0 – Home Assistant, Handbetrieb und Selbsttest (Dezember 2026)
 
 - **Home Assistant als zweite Datenquelle** (neben der Homematic IP Cloud): Verbindung über

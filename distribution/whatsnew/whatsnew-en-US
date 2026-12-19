@@ -1,6 +1,6 @@
-New in 2.0.0:
-- Home Assistant as a second data source (Homematic(IP) Local, https, token) – with network search, suggested assignment, live updates and history from the recorder.
-- Manual mode: a fixed temperature until you switch back, with confirmation.
-- The room model learns the sun.
-- Self check and fault handbook under Info.
-- Copy comfort times to other rooms, choosing the weekdays.
+New in 2.1.0:
+- Airing hint for humid rooms: does airing help right now?
+- Valve hours of the week, weather-adjusted against the week before.
+- After saving a profile: what the change would have done last week.
+- Better window detection: tilted windows, small steps, windows opened while heating.
+- The window line shows how long the heating ran into the open window.
