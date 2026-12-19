@@ -1,0 +1,8 @@
+# GitHub Pages (legacy Jekyll build from /docs): landing page, privacy policy, architecture docs.
+title: PureHeat
+description: >-
+  Android app for Homematic IP floor heating – shows which circuit is heating and how far each valve
+  is open, learns a thermal model per room. Open source, no ads, no tracking.
+logo: https://cplagens.github.io/pureheat/store/icon-512.png
+image: https://cplagens.github.io/pureheat/store/feature-graphic-en.jpg
+lang: en
